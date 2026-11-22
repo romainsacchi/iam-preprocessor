@@ -15,7 +15,7 @@ from iam_preprocessor.io import sha256_file
 from iam_preprocessor.stock_config import load_stock_config
 from iam_preprocessor.stock_vintages import PREFIX, calculate_stock_vintages, prepare_stock_vintages
 from iam_preprocessor.stock_workflow import write_stock_config
-from iam_preprocessor.vintage_inputs import annual_additions
+from iam_preprocessor.vintage_inputs import annual_additions, read_iam_series
 
 
 @pytest.fixture
@@ -94,6 +94,49 @@ def vintage_value(table, metric, year, cohort):
 def annual_stock(table, years):
     stock = table.loc[table["metric"].eq("stock")]
     return stock.groupby("year")["value"].sum().reindex(years, fill_value=0).to_numpy()
+
+
+def test_subtract_stock_rows(inputs):
+    frame, _, _, _ = inputs
+    component = frame.iloc[[0]].assign(Variable="Stock|Component")
+    component[["2020", "2025", "2030"]] = [3, 12.0000001, 6]
+    frame = pd.concat([frame, component], ignore_index=True)
+    selector = {
+        "variable": "Stock|Cars",
+        "unit": "million veh",
+        "subtract": ["Stock|Component"],
+    }
+    assert read_iam_series(frame, "EUR", selector) == {2020: 7, 2025: 0, 2030: 8}
+    frame.loc[frame.Variable.eq("Stock|Component"), "2025"] = 13
+    with pytest.raises(DataValidationError, match="Subtraction gives negative"):
+        read_iam_series(frame, "EUR", selector)
+
+
+def test_optional_fleet_skips_regions_with_neither_row(inputs, tmp_path):
+    frame, config, mapping, source = inputs
+    car = config["assets"][0]
+    car.pop("region")
+    size = deepcopy(car)
+    size.update(id="small-cars", only_where_reported=True)
+    size["stock"]["variable"] = "Stock|Small"
+    size["inflow"]["variable"] = "Sales|Small"
+    config["assets"].append(size)
+    mapping.write_text(yaml.safe_dump(config))
+    size_rows = frame.iloc[:2].assign(Variable=["Stock|Small", "Sales|Small"])
+    frame = pd.concat([frame, frame.assign(Region="USA"), size_rows], ignore_index=True)
+    frame.to_csv(source, sep=";", index=False)
+    destination = tmp_path / "stocks.yaml"
+    _, loaded = write_stock_config(source, destination, mapping=mapping)
+    assert {(a["id"], a["region"]) for a in loaded["assets"]} == {
+        ("cars", "EUR"),
+        ("cars", "USA"),
+        ("small-cars", "EUR"),
+    }
+    assert "only_where_reported" not in destination.read_text()
+    partial = pd.concat([frame, size_rows.iloc[:1].assign(Region="USA")], ignore_index=True)
+    partial.to_csv(source, sep=";", index=False)
+    with pytest.raises(DataValidationError, match=r"USA/Sales\|Small"):
+        write_stock_config(source, destination, mapping=mapping, overwrite=True)
 
 
 def test_initial_shares_and_service_shares_leave_scenario_table_untouched(inputs):

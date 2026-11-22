@@ -51,9 +51,17 @@ def nonempty(value, name):
 
 def selector(value):
     """Validate the exact variable name and unit used to find an IAM row."""
-    fields(value, ("variable", "unit"))
-    for key in value:
+    fields(value, ("variable", "unit"), ("subtract",))
+    for key in ("variable", "unit"):
         nonempty(value[key], key)
+    if "subtract" in value:
+        names = value["subtract"]
+        if not isinstance(names, list) or not names:
+            raise DataValidationError("subtract must list one or more IAM variable names.")
+        for name in names:
+            nonempty(name, "subtracted variable")
+        if value["variable"] in names or len(set(names)) != len(names):
+            raise DataValidationError("Subtract each variable at most once from a different row.")
 
 
 def load_stock_config(path):
@@ -111,13 +119,15 @@ def validate_stock_config(config, *, source):
                 "exit_policy",
                 "service_weighting",
             ),
-            ("service", "annualisation"),
+            ("service", "annualisation", "only_where_reported"),
         )
         if not isinstance(asset["id"], str) or not re.fullmatch(
             r"[a-z0-9][a-z0-9_-]*", asset["id"]
         ):
             raise DataValidationError("Asset ids must contain lowercase letters, digits, _ or -.")
         nonempty(asset["region"], "region")
+        if type(asset.get("only_where_reported", False)) is not bool:
+            raise DataValidationError("only_where_reported must be true or false.")
         key = asset["id"], asset["region"]
         if key in identities:
             raise DataValidationError(f"Duplicate asset/region: {key}")
@@ -198,7 +208,7 @@ def _validate_lifetime(lifetime):
     fields(
         lifetime,
         ("distribution", "interpretation", "provenance"),
-        ("initial_mean", "mean", "initial_maximum", "maximum", "source", "shape"),
+        ("initial_mean", "mean", "initial_maximum", "maximum", "source", "source_factor", "shape"),
     )
     for key in ("interpretation", "provenance"):
         nonempty(lifetime[key], key)
@@ -232,6 +242,10 @@ def _validate_lifetime(lifetime):
         selector(lifetime["source"])
         if lifetime["source"]["unit"] != "years":
             raise DataValidationError("Lifetime source units must be years.")
+    if "source_factor" in lifetime:
+        if "source" not in lifetime:
+            raise DataValidationError("source_factor requires an IAM lifetime source.")
+        positive(lifetime["source_factor"], "source_factor")
     if distribution == "weibull":
         positive(lifetime.get("shape"), "Weibull shape")
     elif "shape" in lifetime:

@@ -181,14 +181,13 @@ def _cohort_survival(frame, asset, years, opening_year, has_observation):
     parameter = lifetime_parameter(lifetime["distribution"])
     initial_parameter = f"initial_{parameter}"
     lifetimes = np.full(len(years), float(lifetime[initial_parameter]))
-    lifetimes[opening_position + 1 :] = (
-        interpolate_annual(
-            read_iam_series(frame, asset["region"], lifetime["source"]),
-            years[opening_position + 1 :],
-        )
-        if "source" in lifetime
-        else lifetime[parameter]
-    )
+    later_years = slice(opening_position + 1, None)
+    if "source" in lifetime:
+        reported = read_iam_series(frame, asset["region"], lifetime["source"])
+        factor = lifetime.get("source_factor", 1)
+        lifetimes[later_years] = interpolate_annual(reported, years[later_years]) * factor
+    else:
+        lifetimes[later_years] = lifetime[parameter]
     return survival_matrix(
         years.tolist(),
         lifetimes,

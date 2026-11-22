@@ -134,6 +134,18 @@ def write_stock_config(
     config = validate_stock_config(config, source=mapping)
     if config["reference_year"] < years[0] or config["end_year"] > years[-1]:
         raise DataValidationError("The configured years are outside the input time horizon.")
+    reported = set(frame[["Region", "Variable"]].itertuples(index=False, name=None))
+    assets = []
+    for asset in config["assets"]:
+        # A partially reported fleet still needs to pass the usual input checks.
+        optional = asset.pop("only_where_reported", False)
+        if not optional or any(
+            (asset["region"], asset[role]["variable"]) in reported for role in ("stock", "inflow")
+        ):
+            assets.append(asset)
+    config["assets"] = assets
+    if not assets:
+        raise DataValidationError("None of the configured stocks were reported.")
     inputs = _mapped_inputs(frame, config)
     errors = inputs.loc[inputs["status"].eq("invalid"), "detail"]
     if not errors.empty:

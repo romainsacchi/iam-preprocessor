@@ -15,28 +15,34 @@ from .io import year_columns
 
 
 def read_iam_series(frame, region, selector):
-    """Return one exact IAM variable/unit row as ``{year: value}``.
-
-    Parameters
-    ----------
-    frame:
-        Normalized IAM table.
-    region:
-        Exact IAM region label.
-    selector:
-        Mapping with ``variable`` and ``unit`` keys.
-    """
-    selected = frame.loc[frame["Region"].eq(region) & frame["Variable"].eq(selector["variable"])]
-    if len(selected) != 1 or selected.iloc[0]["Unit"] != selector["unit"]:
-        raise DataValidationError(f"Expected a unique exact variable/unit: {region}/{selector}")
+    """Read an exact IAM row, optionally subtracting other rows in the same unit."""
+    regional = frame.loc[frame["Region"].eq(region)]
     labels = year_columns(frame)
+    values = _read_row(regional, labels, region, selector["variable"], selector["unit"])
+    if "subtract" in selector:
+        for name in selector["subtract"]:
+            values -= _read_row(regional, labels, region, name, selector["unit"])
+        # Allow rounding differences of at most one millionth of the reported unit.
+        if (values < -1e-6).any():
+            raise DataValidationError(f"Subtraction gives negative values: {region}/{selector}")
+        values = np.maximum(values, 0)
+    return dict(zip(map(int, labels), values, strict=True))
+
+
+def _read_row(regional, labels, region, variable, unit):
+    """Read and validate one reported row."""
+    selected = regional.loc[regional["Variable"].eq(variable)]
+    if len(selected) != 1 or selected.iloc[0]["Unit"] != unit:
+        raise DataValidationError(
+            f"Expected a unique exact variable/unit: {region}/{variable} ({unit})"
+        )
     try:
         values = pd.to_numeric(selected.iloc[0][labels], errors="raise").to_numpy(float)
     except (ValueError, TypeError) as exc:
-        raise DataValidationError(f"Non-numeric IAM series: {selector}") from exc
+        raise DataValidationError(f"Non-numeric IAM series: {region}/{variable}") from exc
     if not np.isfinite(values).all() or (values < 0).any():
-        raise DataValidationError(f"Missing, negative or nonfinite IAM series: {selector}")
-    return dict(zip(map(int, labels), values, strict=True))
+        raise DataValidationError(f"Missing, negative or nonfinite IAM series: {region}/{variable}")
+    return values
 
 
 def interpolate_annual(series, years):
