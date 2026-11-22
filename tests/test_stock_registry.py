@@ -45,7 +45,7 @@ def test_eu21_country_crosswalk_keeps_uki_aggregate_explicit():
 def test_remind_example_uses_the_reviewed_variable_names():
     path = Path(__file__).resolve().parents[1] / "examples" / "stock-mapping-remind.yaml"
     config = yaml.safe_load(path.read_text())
-    assert len(config["assets"]) == 53
+    assert len(config["assets"]) == 110
     assert (config["reference_year"], config["end_year"]) == (2005, 2100)
     config.update(model="REMIND", scenario="test")
     for asset in config["assets"]:
@@ -54,8 +54,12 @@ def test_remind_example_uses_the_reviewed_variable_names():
     validate_stock_config(config, source=path)
 
     catalogue, _ = load_remind_asset_registry()
+    covered = set()
     for asset in config["assets"]:
+        if asset["id"] not in catalogue["assets"]:
+            continue
         entry = catalogue["assets"][asset["id"]]
+        covered.add(asset["id"])
         stock, additions, lifetime = remind_stock_variable_names(entry)
         assert entry["hierarchy"] == "leaf"
         assert asset["stock"] == {"variable": stock, "unit": entry["stock_unit"]}
@@ -64,6 +68,21 @@ def test_remind_example_uses_the_reviewed_variable_names():
             assert asset["lifetime"]["mean"] == entry["service_life"]
         else:
             assert asset["lifetime"]["source"] == {"variable": lifetime, "unit": "years"}
+            assert asset["lifetime"]["source_factor"] == 1.25
+    assert len(covered) == 53
+    by_id = {asset["id"]: asset for asset in config["assets"]}
+    assert by_id["coal-pulverised-no-ccs"]["stock"]["subtract"] == [
+        by_id["coal-igcc"]["stock"]["variable"],
+        by_id["coal-chp"]["stock"]["variable"],
+    ]
+    assert by_id["pv"]["lifetime"]["initial_maximum"] == 37.5
+    assert by_id["passenger-car-mini-bev"]["only_where_reported"]
+    assert by_id["truck-7-5t-bev"]["stock"]["variable"].endswith("|Truck(7_5t)|BEV")
+    assert by_id["biochar"]["lifetime"]["source_factor"] == 1.25
+    assert by_id["biochar"]["lifetime"]["initial_maximum"] == 37.5
+    assert by_id["biochar"]["only_where_reported"]
+    for asset in ("coal-preparation", "natural-gas-processing"):
+        assert by_id[asset]["lifetime"]["maximum"] == 43.75
 
 
 def test_crosswalk_validator_rejects_overlapping_country(monkeypatch):

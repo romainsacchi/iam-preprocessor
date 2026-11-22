@@ -1,5 +1,5 @@
 # Run settings for REMIND 3.5.2 exports using these variable names and units.
-# Opening maximum lifetimes for capacity come from SSP2-EU21-NPi2025 in 2005.
+# Opening maximum lifetimes use 1.25 times the SSP2-EU21-NPi2025 average in 2005.
 # stock-config applies these settings to every region in your scenario file.
 # The solar PV example explains the fields used throughout this file.
 
@@ -57,16 +57,15 @@ assets:
       <<: &capacity_lifetime
         # Survival declines with age and reaches zero at the maximum lifetime.
         distribution: quartic
-        # Explain what the lifetime value represents.
-        interpretation: REMIND reports the maximum lifetime for a quartic curve.
-        # Give the source for this interpretation.
-        provenance: "Technical note: Lifetimes in REMIND (2026-03-23)."
+        # REMIND exports the average. Its quartic curve stops at 1.25 times that age.
+        source_factor: 1.25
+        interpretation: Convert the reported average to the maximum age for the quartic curve.
+        provenance: "REMIND 3.5.2 core/datainput.gms and remind2 reportTechnology.R."
 
-      # Use a 30-year maximum for PV already in use in 2005.
-      # This value comes from the 2005 entry of the lifetime row below.
-      initial_maximum: 30
+      # The 30-year average in 2005 gives a 37.5-year opening maximum.
+      initial_maximum: 37.5
 
-      # For later builds, use the lifetime reported for their build year.
+      # For later builds, apply source_factor to the average reported for the build year.
       source:
         variable: "Tech|Electricity|Solar|PV|Lifetime"  # Exact lifetime variable.
         unit: years  # Unit as written in the scenario.
@@ -77,8 +76,8 @@ assets:
       # Assume steady past additions. Apply the lifetime curve and scale
       # the surviving groups to the total capacity REMIND reports for 2005.
       kind: equilibrium
-      # Look back up to 30 years when estimating the starting age mix.
-      maximum_age: 30
+      # Use whole years up to the opening maximum age when estimating the starting mix.
+      maximum_age: 37
       # Confirm that the starting ages are based on an assumption.
       acknowledge_prior: true
       # Record the assumption used for the starting ages.
@@ -91,11 +90,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Gas|CC|+|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Electricity|Gas|Combined Cycle w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: wind-onshore
     <<: *remind_stock_settings
@@ -103,11 +102,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Wind|+|Onshore", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 25
+      initial_maximum: 31.25
       source: {variable: "Tech|Electricity|Wind|Onshore|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 25
+      maximum_age: 31
 
   - id: wind-offshore
     <<: *remind_stock_settings
@@ -115,11 +114,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Wind|+|Offshore", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 25
+      initial_maximum: 31.25
       source: {variable: "Tech|Electricity|Wind|Offshore|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 25
+      maximum_age: 31
 
   - id: nuclear
     <<: *remind_stock_settings
@@ -127,11 +126,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|+|Nuclear", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 50
+      initial_maximum: 62.5
       source: {variable: "Tech|Electricity|Nuclear|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 50
+      maximum_age: 62
 
   - id: gas-turbine
     <<: *remind_stock_settings
@@ -139,11 +138,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Gas|GT", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Electricity|Gas|Gas Turbine|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
   - id: geothermal
     <<: *remind_stock_settings
@@ -151,11 +150,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|+|Geothermal", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Electricity|Geothermal|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
   - id: csp
     <<: *remind_stock_settings
@@ -163,11 +162,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Solar|+|CSP", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Electricity|Solar|CSP|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
   - id: hydro
     <<: *remind_stock_settings
@@ -175,11 +174,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|+|Hydro", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 100
+      initial_maximum: 125
       source: {variable: "Tech|Electricity|Hydro|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 100
+      maximum_age: 125
 
   - id: ccgt-ccs
     <<: *remind_stock_settings
@@ -187,11 +186,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Gas|CC|+|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Electricity|Gas|Combined Cycle w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: gas-chp
     <<: *remind_stock_settings
@@ -199,11 +198,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Gas|CHP", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Electricity|Gas|Combined Heat and Power w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-power
     <<: *remind_stock_settings
@@ -211,11 +210,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|+|Hydrogen", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Electricity|Hydrogen|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
   - id: oil-power
     <<: *remind_stock_settings
@@ -223,11 +222,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Oil|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 25
+      initial_maximum: 31.25
       source: {variable: "Tech|Electricity|Oil|DOT|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 25
+      maximum_age: 31
 
   - id: coal-igcc-ccs
     <<: *remind_stock_settings
@@ -235,11 +234,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Coal|IGCC|+|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Electricity|Coal|Gasification Combined Cycle w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: coal-igcc
     <<: *remind_stock_settings
@@ -247,11 +246,31 @@ assets:
     inflow: {variable: "New Cap|Electricity|Coal|IGCC|+|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Electricity|Coal|Gasification Combined Cycle w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
+
+  # Coal power without capture is the sum of gasification, combined heat and
+  # power, and conventional pulverised coal. Subtract the first two.
+  - id: coal-pulverised-no-ccs
+    <<: *remind_stock_settings
+    stock:
+      variable: "Cap|Electricity|Coal|+|w/o CC"
+      unit: GW
+      subtract: ["Cap|Electricity|Coal|IGCC|+|w/o CC", "Cap|Electricity|Coal|CHP"]
+    inflow:
+      variable: "New Cap|Electricity|Coal|+|w/o CC"
+      unit: GW/yr
+      subtract: ["New Cap|Electricity|Coal|IGCC|+|w/o CC", "New Cap|Electricity|Coal|CHP"]
+    lifetime:
+      <<: *capacity_lifetime
+      initial_maximum: 50
+      source: {variable: "Tech|Electricity|Coal|Pulverised Coal w/o CC|Lifetime", unit: years}
+    initial:
+      <<: *starting_ages
+      maximum_age: 50
 
   - id: coal-chp
     <<: *remind_stock_settings
@@ -259,11 +278,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Coal|CHP", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Electricity|Coal|Combined Heat and Power w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: biomass-chp
     <<: *remind_stock_settings
@@ -271,11 +290,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Biomass|CHP", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Electricity|Biomass|Combined Heat and Power w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: biomass-ccs
     <<: *remind_stock_settings
@@ -283,11 +302,11 @@ assets:
     inflow: {variable: "New Cap|Electricity|Biomass|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Electricity|Biomass|Gasification Combined Cycle w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
 
   # Electricity storage
@@ -297,12 +316,25 @@ assets:
     inflow: {variable: "New Cap|Electricity|Storage|Battery|For PV", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 25
+      initial_maximum: 31.25
       source: {variable: "Tech|Electricity|Storage|Battery|For PV|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 25
+      maximum_age: 31
 
+
+  # The reported total combines wind and solar batteries, both with a 25-year average lifetime.
+  - id: battery-total
+    <<: *remind_stock_settings
+    stock: {variable: "Cap|Electricity|Storage|Battery", unit: GW}
+    inflow: {variable: "New Cap|Electricity|Storage|Battery", unit: GW/yr}
+    lifetime:
+      <<: *capacity_lifetime
+      initial_maximum: 31.25
+      source: {variable: "Tech|Electricity|Storage|Battery|For PV|Lifetime", unit: years}
+    initial:
+      <<: *starting_ages
+      maximum_age: 31
 
   # Hydrogen production
   - id: hydrogen-electrolysis
@@ -311,11 +343,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|+|Electricity", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Hydrogen|Electricity|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
   - id: hydrogen-biomass-ccs
     <<: *remind_stock_settings
@@ -323,11 +355,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Biomass|+|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Biomass|w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-biomass
     <<: *remind_stock_settings
@@ -335,11 +367,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Biomass|+|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Biomass|w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-coal-ccs
     <<: *remind_stock_settings
@@ -347,11 +379,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Coal|+|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Coal|w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-coal
     <<: *remind_stock_settings
@@ -359,11 +391,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Coal|+|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Coal|w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-gas-ccs
     <<: *remind_stock_settings
@@ -371,11 +403,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Gas|+|w/ CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Gas|w/ CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: hydrogen-gas
     <<: *remind_stock_settings
@@ -383,11 +415,11 @@ assets:
     inflow: {variable: "New Cap|Hydrogen|Gas|+|w/o CC", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Hydrogen|Gas|w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
 
   # Heat supply
@@ -397,11 +429,11 @@ assets:
     inflow: {variable: "New Cap|Heat|+|Biomass", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Heat|Biomass|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: heat-coal
     <<: *remind_stock_settings
@@ -409,11 +441,11 @@ assets:
     inflow: {variable: "New Cap|Heat|+|Coal", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Heat|Coal|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: heat-pump
     <<: *remind_stock_settings
@@ -421,11 +453,11 @@ assets:
     inflow: {variable: "New Cap|Heat|+|Electricity|Heat Pump", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 25
+      initial_maximum: 31.25
       source: {variable: "Tech|Heat|Electricity|Heat Pump|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 25
+      maximum_age: 31
 
   - id: heat-gas
     <<: *remind_stock_settings
@@ -433,25 +465,39 @@ assets:
     inflow: {variable: "New Cap|Heat|+|Gas", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Heat|Gas|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
 
   # Gas production
+  - id: natural-gas-processing
+    <<: *remind_stock_settings
+    stock: {variable: "Cap|Gases|+|Natural Gas", unit: GW}
+    inflow: {variable: "New Cap|Gases|+|Natural Gas", unit: GW/yr}
+    lifetime:
+      distribution: quartic
+      interpretation: The 35-year average gives a 43.75-year maximum.
+      provenance: "REMIND 3.5.2 core/input/generisdata_tech.prn, gastr."
+      initial_maximum: 43.75
+      maximum: 43.75
+    initial:
+      <<: *starting_ages
+      maximum_age: 43
+
   - id: gases-biomass
     <<: *remind_stock_settings
     stock: {variable: "Cap|Gases|+|Biomass", unit: "GW"}
     inflow: {variable: "New Cap|Gases|+|Biomass", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Gases|Biomass|w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
 
   - id: gases-coal
     <<: *remind_stock_settings
@@ -459,11 +505,11 @@ assets:
     inflow: {variable: "New Cap|Gases|+|Coal", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 35
+      initial_maximum: 43.75
       source: {variable: "Tech|Gases|Fossil|Coal|w/o CC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 35
+      maximum_age: 43
 
   - id: gases-hydrogen
     <<: *remind_stock_settings
@@ -471,11 +517,11 @@ assets:
     inflow: {variable: "New Cap|Gases|+|Hydrogen", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Gases|Hydrogen|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
 
 
   # Liquid fuel production
@@ -485,11 +531,38 @@ assets:
     inflow: {variable: "New Cap|Liquids|+|Oil", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 40
+      initial_maximum: 50
       source: {variable: "Tech|Liquids|Fossil|Oil|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 40
+      maximum_age: 50
+
+  # These series combine plants with and without carbon capture by feedstock.
+  - id: liquids-coal
+    <<: *remind_stock_settings
+    stock: {variable: "Cap|Liquids|+|Coal", unit: GW}
+    inflow: {variable: "New Cap|Liquids|+|Coal", unit: GW/yr}
+    lifetime:
+      <<: *capacity_lifetime
+      initial_maximum: 43.75
+      source: {variable: "Tech|Liquids|Fossil|Coal|w/o CC|Lifetime", unit: years}
+    initial:
+      <<: *starting_ages
+      maximum_age: 43
+
+  - id: liquids-gas
+    <<: *remind_stock_settings
+    stock: {variable: "Cap|Liquids|+|Gas", unit: GW}
+    inflow: {variable: "New Cap|Liquids|+|Gas", unit: GW/yr}
+    lifetime:
+      distribution: quartic
+      interpretation: Both routes have a 35-year average lifetime and a 43.75-year maximum.
+      provenance: "REMIND 3.5.2 core/input/generisdata_tech.prn, gasftrec and gasftcrec."
+      initial_maximum: 43.75
+      maximum: 43.75
+    initial:
+      <<: *starting_ages
+      maximum_age: 43
 
   - id: liquids-hydrogen
     <<: *remind_stock_settings
@@ -497,25 +570,56 @@ assets:
     inflow: {variable: "New Cap|Liquids|+|Hydrogen", unit: "GW/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 30
+      initial_maximum: 37.5
       source: {variable: "Tech|Liquids|Hydrogen|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 30
+      maximum_age: 37
+
+  # Solid fuel preparation
+  - id: coal-preparation
+    <<: *remind_stock_settings
+    stock: {variable: "Cap|Solids|+|Coal", unit: GW}
+    inflow: {variable: "New Cap|Solids|+|Coal", unit: GW/yr}
+    lifetime:
+      distribution: quartic
+      interpretation: The 35-year average gives a 43.75-year maximum.
+      provenance: "REMIND 3.5.2 core/input/generisdata_tech.prn, coaltr."
+      initial_maximum: 43.75
+      maximum: 43.75
+    initial:
+      <<: *starting_ages
+      maximum_age: 43
 
 
   # Carbon removal
+  # REMIND reports one combined biochar fleet. The routes producing biochar
+  # in these scenarios use the same 30-year average. Review that assumption
+  # for scenarios in which biochar production also makes liquid fuels.
+  - id: biochar
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Cap|Biochar", unit: "Mt Biochar/yr"}
+    inflow: {variable: "New Cap|Biochar", unit: "Mt Biochar/yr/yr"}
+    lifetime:
+      <<: *capacity_lifetime
+      initial_maximum: 37.5
+      source: {variable: "Tech|Biochar|w/ heat and power|Lifetime", unit: years}
+    initial:
+      <<: *starting_ages
+      maximum_age: 37
+
   - id: direct-air-capture
     <<: *remind_stock_settings
     stock: {variable: "Cap|Carbon Management|DAC", unit: "Mt CO2/yr"}
     inflow: {variable: "New Cap|Carbon Management|DAC", unit: "Mt CO2/yr/yr"}
     lifetime:
       <<: *capacity_lifetime
-      initial_maximum: 20
+      initial_maximum: 25
       source: {variable: "Tech|DAC|Lifetime", unit: years}
     initial:
       <<: *starting_ages
-      maximum_age: 20
+      maximum_age: 25
 
 
   # Road vehicles by powertrain
@@ -523,7 +627,7 @@ assets:
     <<: *remind_stock_settings
     stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|BEV", unit: "million veh"}
     inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|BEV", unit: "million veh"}
-    lifetime:
+    lifetime: &car_lifetime
       <<: &vehicle_lifetime
         # All vehicles in a build-year group retire at the same age.
         distribution: fixed
@@ -534,7 +638,7 @@ assets:
       initial_mean: 20
       # Retirement age of vehicles added after 2005.
       mean: 20
-    initial:
+    initial: &car_opening
       <<: *starting_ages
       maximum_age: 20
 
@@ -638,11 +742,11 @@ assets:
     <<: *remind_stock_settings
     stock: {variable: "Stock|Transport|Freight|Road|Light|BEV", unit: "million veh"}
     inflow: {variable: "Sales|Transport|Freight|Road|Light|BEV", unit: "million veh"}
-    lifetime:
+    lifetime: &truck_lifetime
       <<: *vehicle_lifetime
       initial_mean: 15
       mean: 15
-    initial:
+    initial: &truck_opening
       <<: *starting_ages
       maximum_age: 15
 
@@ -729,3 +833,386 @@ assets:
     initial:
       <<: *starting_ages
       maximum_age: 15
+
+  # Trucks by weight and powertrain. The light and heavy totals remain available as fallbacks.
+  - id: truck-3-5t-bev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(0-3_5t)|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(0-3_5t)|BEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-3-5t-fcev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(0-3_5t)|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(0-3_5t)|FCEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-3-5t-gases
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(0-3_5t)|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(0-3_5t)|Gases", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-3-5t-liquids
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(0-3_5t)|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(0-3_5t)|Liquids", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-7-5t-bev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(7_5t)|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(7_5t)|BEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-7-5t-fcev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(7_5t)|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(7_5t)|FCEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-7-5t-gases
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(7_5t)|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(7_5t)|Gases", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-7-5t-liquids
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Light|Truck(7_5t)|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Light|Truck(7_5t)|Liquids", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-18t-bev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(18t)|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(18t)|BEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-18t-fcev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(18t)|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(18t)|FCEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-18t-gases
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(18t)|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(18t)|Gases", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-18t-liquids
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(18t)|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(18t)|Liquids", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-26t-bev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(26t)|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(26t)|BEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-26t-fcev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(26t)|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(26t)|FCEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-26t-gases
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(26t)|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(26t)|Gases", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-26t-liquids
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(26t)|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(26t)|Liquids", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-40t-bev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(40t)|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(40t)|BEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-40t-fcev
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(40t)|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(40t)|FCEV", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-40t-gases
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(40t)|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(40t)|Gases", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  - id: truck-40t-liquids
+    <<: *remind_stock_settings
+    stock: {variable: "Stock|Transport|Freight|Road|Heavy|Truck(40t)|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Freight|Road|Heavy|Truck(40t)|Liquids", unit: million veh}
+    lifetime: *truck_lifetime
+    initial: *truck_opening
+
+  # Car sizes are reported in different regions. Keep the all-size series for places
+  # where the scenario has neither a stock row nor a sales row for a size.
+  - id: passenger-car-large-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-large-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-large-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-large-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-large-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-mini-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-mini-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-mini-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-mini-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-mini-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Mini Car|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-suv-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-suv-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-suv-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-suv-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-medium-suv-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Large Car and SUV|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-small-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-small-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-small-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-small-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-small-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Small|Subcompact Car|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-van-bev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|BEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|BEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-van-fcev
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|FCEV", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|FCEV", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-van-gases
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Gases", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Gases", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-van-hybrid
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Hybrid electric", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Hybrid electric", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening
+
+  - id: passenger-car-van-liquids
+    <<: *remind_stock_settings
+    only_where_reported: true
+    stock: {variable: "Stock|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Liquids", unit: million veh}
+    inflow: {variable: "Sales|Transport|Pass|Road|LDV|Four Wheelers|Large|Van|Liquids", unit: million veh}
+    lifetime: *car_lifetime
+    initial: *car_opening

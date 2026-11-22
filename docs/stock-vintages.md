@@ -22,6 +22,15 @@ Use the exact variable names and units in the scenario file. Each selected row
 must be unique and have a nonnegative value for every reported year. Choose
 years within the range covered by the file.
 
+Use `subtract` under a stock or additions input to list the rows to take away
+from the selected variable. All rows must have the same unit. The REMIND
+template uses this to remove coal gasification and combined heat and power
+from the coal power total without carbon capture.
+
+Use `only_where_reported: true` for a fleet that is available in some regions.
+`stock-config` skips that fleet in a region when both its stock and additions
+rows are absent. Any rows that are present still have to pass the usual checks.
+
 ## How the code runs
 
 ```text
@@ -88,8 +97,10 @@ The YAML sets the lifetime curve for each asset:
 - `quartic` uses a maximum lifetime. Survival reaches zero at that age.
 
 A lifetime read from the IAM is attached to the cohort built in that year.
-Any of these curves can be selected for any IAM, provided the parameter matches
-the meaning of the input lifetime.
+Use `source_factor` to convert the reported value to the parameter expected by
+the curve. For example, the REMIND template multiplies the reported average by
+1.25 to get the maximum age for its quartic curve. Set the opening lifetime
+separately, using the same convention.
 
 ## How the workflow uses FLODyM
 

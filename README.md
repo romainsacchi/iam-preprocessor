@@ -82,10 +82,12 @@ year when you run the calculation in step 3.
 #### Copy and edit the settings template
 
 For REMIND, start with the [filled-in REMIND mapping](examples/stock-mapping-remind.yaml).
-It covers 53 asset groups, including vehicles, electricity, heat, and fuel
-production. It uses the REMIND 3.5.2 variable names and the 2005–2100 run
-settings. Check the names and units in your export and edit the mapping if
-some assets are missing or reported differently.
+It covers vehicles, electricity, heat, and fuel production using REMIND 3.5.2
+variable names and a 2005–2100 run. It includes truck weight classes, passenger
+car sizes where reported, and a separate calculation for conventional coal power.
+It also includes capacity for biochar, natural gas processing, and coal preparation.
+It uses 1.25 times the reported average lifetime as the maximum for the REMIND
+quartic curve. Check the names and units against your export.
 
 ```console
 cp examples/stock-mapping-remind.yaml stock-mapping.yaml
