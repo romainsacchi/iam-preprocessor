@@ -69,9 +69,11 @@ def _append_asset_rows(config, asset, reconstruction, rows):
         value,
         unit,
         cohort_basis="iam_addition",
+        *,
+        allow_zero=False,
     ):
-        """Store only positive quantities in the long-format package."""
-        if not np.isfinite(value) or value <= 0:
+        """Store positive quantities and one explicit stock row per empty fleet."""
+        if not np.isfinite(value) or value < 0 or (value == 0 and not allow_zero):
             return
         rows.append(
             {
@@ -87,6 +89,10 @@ def _append_asset_rows(config, asset, reconstruction, rows):
                 "evidence_basis": cohort_basis,
             }
         )
+
+    # Record zero fleet years even though they have no build-year shares.
+    for year in result.years[~np.any(result.stock > 0, axis=1)]:
+        add(year, year, "stock", 0, stock_unit, allow_zero=True)
 
     for j, cohort in enumerate(result.cohorts):
         metrics = [

@@ -13,6 +13,7 @@ from iam_preprocessor.cli import app
 from iam_preprocessor.exceptions import DataValidationError, IamPreprocessorError
 from iam_preprocessor.io import sha256_file
 from iam_preprocessor.stock_config import load_stock_config
+from iam_preprocessor.stock_package import validate_vintage_table
 from iam_preprocessor.stock_vintages import PREFIX, calculate_stock_vintages, prepare_stock_vintages
 from iam_preprocessor.stock_workflow import write_stock_config
 from iam_preprocessor.vintage_inputs import annual_additions, read_iam_series
@@ -298,7 +299,11 @@ def test_equilibrium_initialization_allows_zero_opening_stock(inputs):
     }
     path.write_text(yaml.safe_dump(config))
     table, _ = calculate_stock_vintages(frame, load_stock_config(path))
-    assert annual_stock(table, [2020])[0] == 0
+    first_year = table.loc[table.year.eq(2020)]
+    assert first_year[["metric", "cohort_year", "value"]].to_records(index=False).tolist() == [
+        ("stock", 2020, 0.0)
+    ]
+    validate_vintage_table(table)
 
 
 def test_remind_maximum_lifetime_configuration_drives_conditional_survival(inputs):

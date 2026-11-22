@@ -75,7 +75,7 @@ def validate_vintage_table(table: pd.DataFrame) -> None:
     share = table.loc[table["metric"].eq("stock_share")]
     stock_totals = stock.groupby(KEY[:5], dropna=False)["value"].sum()
     share_totals = share.groupby(KEY[:5], dropna=False)["value"].sum()
-    if set(stock_totals.index) != set(share_totals.index):
+    if set(stock_totals[stock_totals > 0].index) != set(share_totals.index):
         raise DataValidationError("Every positive stock group must have stock-share rows.")
     if not np.allclose(share_totals.to_numpy(float), 1, rtol=0, atol=1e-9):
         raise DataValidationError("Stock shares must sum to one for every positive stock group.")

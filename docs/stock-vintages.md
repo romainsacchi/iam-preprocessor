@@ -238,6 +238,9 @@ validation.json
 Each table row gives the model, scenario, region, asset, year in use, year built,
 type of result, value, unit, and where the estimate came from. Results include
 stock, shares of stock or use, additions, and retirements.
+An empty fleet has one stock row with value zero. Its build year field
+contains the year of use, and the fleet has no build-year shares. This row
+lets Premise distinguish an empty fleet from a missing result.
 
 The separate run report records the inputs, settings, and software versions.
 `validation.json` gives the outcome and number of cases checked. It groups
