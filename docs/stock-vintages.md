@@ -260,11 +260,12 @@ Stock share is the fraction of installed stock built in a given year. Service
 share is the fraction of annual use supplied by that group. Use can be assumed
 equal, based on observations, or described by a curve that varies with age.
 
-The proposed handoff keeps the annual shares in a separate file so `premise`
-can read the IAM scenario at its reported time steps. The mapping from asset
-groups to construction exchanges in `premise` is still to be defined. Once
-construction demand has dates, TRAILS can follow it through the supply chain
-and calculate the impacts using the background data for those years.
+On the `trals-vintage` branch, premise reads the IAM scenario at its reported
+time steps and loads the annual shares from a separate ZIP. The export uses
+service shares to assign build years to construction exchanges with a matching
+asset, region, and year. TRAILS follows that demand through the supply chain
+and calculates impacts using the background data for those years.
+[Premise setup guide](https://github.com/polca/premise/blob/trals-vintage/docs/trails_temporal_distributions.rst#finding-iam-stock-vintage-packages)
 
 ## Main limitations
 

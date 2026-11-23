@@ -142,9 +142,9 @@ output/stocks/
   successful run has a short validation summary. Add `--detailed-report` to
   see the results of each check by asset and region.
 
-The proposed handoff gives premise the IAM scenario on its reported year grid
-and supplies the annual build-year shares in a separate file. How premise will
-match those shares to construction exchanges is still open.
+On the `trals-vintage` branch, `TrailsDataPackage` reads the annual shares from
+a separate ZIP and applies them to matching construction exchanges in the
+TRAILS export. See the [premise setup guide] for the ZIP name and location.
 
 ## Steel data for premise
 
@@ -173,7 +173,7 @@ flowchart TD
     inflow --> results
     balance --> results
     projection --> results
-    results -.-> premise["Proposed premise step<br/>Match shares to construction exchanges"]
+    results -.-> premise["Premise matches shares<br/>to construction exchanges"]
     premise -.-> trails["TRAILS follows construction demand<br/>and calculates impacts over time"]
 ```
 
@@ -237,6 +237,7 @@ outputs.
 The project uses the BSD 3-Clause License.
 
 [premise]: https://github.com/polca/premise
+[premise setup guide]: https://github.com/polca/premise/blob/trals-vintage/docs/trails_temporal_distributions.rst#finding-iam-stock-vintage-packages
 [TRAILS]: https://trails.readthedocs.io/en/latest/index.html
 [REMIND]: https://www.pik-potsdam.de/en/institute/departments/transformation-pathways/models/remind
 [IMAGE]: https://www.pbl.nl/en/image/about
