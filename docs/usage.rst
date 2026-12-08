@@ -53,6 +53,10 @@ secondary and final energy rows, and their ``/yr`` forms wherever they
 occur. Bare ``EJ`` on annual energy rows is relabeled without rescaling.
 Other units and bare capacity values are not converted. The processing report
 records which units were converted, the factors and the number of rows.
+The adapter also removes the overlapping ``EU`` reporting aggregate while
+retaining national series and ``World``. The report records the number of
+excluded rows. The variable filter retains ``Carbon Removal`` series for
+Premise's carbon dioxide removal sector.
 
 TIAM-UCL hydrogen demand
 ------------------------

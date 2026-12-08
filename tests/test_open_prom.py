@@ -68,3 +68,35 @@ def test_open_prom_rejects_non_numeric_annual_energy():
     frame = pd.DataFrame([{"Variable": "Final Energy|Gas", "Unit": "Mtoe", "2050": "not a number"}])
     with pytest.raises(DataValidationError, match="Invalid OPEN-PROM annual energy value"):
         normalize_open_prom_energy_units(frame)
+
+
+def test_open_prom_prepare_drops_eu_total_but_preserves_cdr(tmp_path):
+    source = tmp_path / "open-prom_reference.mif"
+    source.write_text(
+        "Model;Scenario;Region;Variable;Unit;2020;2050\n"
+        "OPEN-PROM;reference;DEU;Secondary Energy|Electricity;TWh;10;20\n"
+        "OPEN-PROM;reference;EU;Secondary Energy|Electricity;TWh;100;200\n"
+        "OPEN-PROM;reference;World;Secondary Energy|Electricity;TWh;1000;2000\n"
+        "OPEN-PROM;reference;DEU;Carbon Removal|Enhanced Weathering;Mt CO2/yr;1;2\n",
+        encoding="utf-8",
+    )
+
+    (report,) = prepare_scenarios([source], tmp_path / "out", adapter="open-prom")
+    data = read_frame(report.output_path)
+    assert data["Region"].tolist() == ["DEU", "World", "DEU"]
+    assert data["Unit"].tolist() == ["EJ/yr", "EJ/yr", "Mt CO2/yr"]
+    assert data["2050"].tolist() == pytest.approx([0.072, 7.2, 2])
+    assert report.assumptions["excluded_region_aggregates"] == {"EU": 1}
+    assert report.assumptions["annual_energy_unit_conversions"]["TWh"]["rows"] == 2
+
+
+def test_open_prom_prepare_rejects_eu_only(tmp_path):
+    source = tmp_path / "open-prom_eu_only.mif"
+    source.write_text(
+        "Model;Scenario;Region;Variable;Unit;2020;2050\n"
+        "OPEN-PROM;reference;EU;Secondary Energy|Electricity;TWh;100;200\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DataValidationError, match="only the EU reporting aggregate"):
+        prepare_scenarios([source], tmp_path / "out", adapter="open-prom")

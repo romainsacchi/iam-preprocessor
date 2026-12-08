@@ -41,8 +41,22 @@ def normalize_open_prom_energy_units(data):
     return frame, {"annual_energy_unit_conversions": conversions}
 
 
+def _prepare_open_prom_frame(data):
+    """Drop the overlapping EU reporting total and normalize annual energy."""
+    is_eu_aggregate = data["Region"].eq("EU")
+    if is_eu_aggregate.all():
+        raise DataValidationError(
+            "OPEN-PROM input contains only the EU reporting aggregate. "
+            "Export the underlying country and regional series for premise."
+        )
+    frame, details = normalize_open_prom_energy_units(data.loc[~is_eu_aggregate])
+    if is_eu_aggregate.any():
+        details["excluded_region_aggregates"] = {"EU": int(is_eu_aggregate.sum())}
+    return frame, details
+
+
 def prepare_open_prom(inputs, output_dir, **options):
     """Prepare raw OPEN-PROM exports for premise."""
     return _prepare_scenario_files(
-        inputs, output_dir, transform=normalize_open_prom_energy_units, **options
+        inputs, output_dir, transform=_prepare_open_prom_frame, **options
     )
