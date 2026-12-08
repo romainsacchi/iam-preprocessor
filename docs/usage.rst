@@ -58,6 +58,21 @@ retaining national series and ``World``. The report records the number of
 excluded rows. The variable filter retains ``Carbon Removal`` series for
 Premise's carbon dioxide removal sector.
 
+For freight rail, trucks, buses and passenger rail, the adapter translates
+the technology-specific ``Capacity`` rows into ``Energy Service`` in annual
+tonne-km for freight and person-km for passenger transport. The electric
+and diesel passenger rail values are converted from GPKM (billion
+passenger-km). It checks the technology sum against any reported ``Activity``
+and total ``Capacity`` series and records the mapping and discrepancies in
+the report. Positive activity for an unmapped technology is rejected
+rather than dropped. Final energy remains a separate input.
+
+The adapter also publishes the separately reported passenger-car stocks and
+new registrations by powertrain as ``Cap|Transportation|Passenger Cars|...``
+and ``Sales|Transportation|Passenger Cars|...``. It converts millions of
+vehicles to vehicles, retains reported zeros, and records the first
+positive report years. It does not infer mileage, retirements or cohorts.
+
 TIAM-UCL hydrogen demand
 ------------------------
 
