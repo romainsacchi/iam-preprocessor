@@ -210,3 +210,24 @@ def test_open_prom_car_turnover_keeps_reported_counts_separate_from_mileage(tmp_
     assert audit["stock"]["first_positive_report_year"] == 2020
     assert audit["registrations"]["first_positive_report_year"] == 2024
     assert audit["registrations"]["all_zero_report_years"] == [2020]
+
+
+@pytest.mark.parametrize("count", [0, 1])
+def test_open_prom_validates_unmapped_car_stocks_at_source(tmp_path, count):
+    source = tmp_path / "cars.mif"
+    source.write_text(
+        "Model;Scenario;Region;Variable;Unit;2050\n"
+        "OPEN-PROM;test;DEU;Capacity|Passenger Cars|EVs;million vehicles;2\n"
+        f"OPEN-PROM;test;DEU;Capacity|Passenger Cars|Unmapped;million vehicles;{count}\n",
+        encoding="utf-8",
+    )
+    if count:
+        with pytest.raises(
+            DataValidationError,
+            match="Unmapped positive passenger car stocks: Unmapped",
+        ):
+            prepare_scenarios([source], tmp_path / "out", adapter="open-prom")
+    else:
+        (report,) = prepare_scenarios([source], tmp_path / "out", adapter="open-prom")
+        frame = read_frame(report.output_path).set_index("Variable")
+        assert frame.at["Cap|Transportation|Passenger Cars|Unmapped", "2050"] == 0

@@ -63,6 +63,21 @@ _TRANSPORT_SERVICE = {
         },
     ),
 }
+# Powertrains with a passenger-car inventory binding. Keep source-name
+# validation here, so inventory builders consume only explicitly mapped inputs.
+_PASSENGER_CAR_STOCK_TECHNOLOGIES = {
+    "Conventional Hybrid Diesel",
+    "Conventional Hybrid Gasoline",
+    "EVs",
+    "Fuel Cells - Hydrogen",
+    "ICE Diesel",
+    "ICE Gasoline",
+    "ICE LPG",
+    "ICE Natural Gas",
+    "Plug-in Hybrid Diesel",
+    "Plug-in Hybrid Gasoline",
+}
+
 _SERVICE_KEY = ["Model", "Scenario", "Region"]
 _TRANSPORT_REPORTING_TOL = 0.001  # In billions of service-km, for rounded source rows.
 
@@ -192,6 +207,16 @@ def _car_turnover_rows(frame):
         values = rows[years].apply(pd.to_numeric, errors="coerce")
         if not np.isfinite(values.to_numpy()).all() or values.lt(0).any().any():
             raise DataValidationError(f"Invalid OPEN-PROM car {role}.")
+        source_labels = rows["Variable"].str.removeprefix(source_prefix)
+        if role == "stock":
+            unknown = ~source_labels.isin(
+                _PASSENGER_CAR_STOCK_TECHNOLOGIES
+            ) & values.gt(0).any(axis=1)
+            if unknown.any():
+                unmapped = ", ".join(sorted(source_labels[unknown].unique()))
+                raise DataValidationError(
+                    f"Unmapped positive passenger car stocks: {unmapped}."
+                )
         reported_activity = values.gt(0).any(axis=0)
         first_positive = next(iter(reported_activity[reported_activity].index), None)
         rows["Variable"] = output_prefix + rows["Variable"].str.removeprefix(

@@ -71,7 +71,8 @@ The adapter also publishes the separately reported passenger-car stocks and
 new registrations by powertrain as ``Cap|Transportation|Passenger Cars|...``
 and ``Sales|Transportation|Passenger Cars|...``. It converts millions of
 vehicles to vehicles, retains reported zeros, and records the first
-positive report years. It does not infer mileage, retirements or cohorts.
+positive report years. The adapter rejects positive stock for an unrecognised
+powertrain. It does not infer mileage, retirements or cohorts.
 
 TIAM-UCL hydrogen demand
 ------------------------
