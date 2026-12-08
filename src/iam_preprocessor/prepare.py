@@ -63,6 +63,32 @@ def prepare_scenarios(
             overwrite=overwrite,
         )
 
+    return _prepare_scenario_files(
+        inputs,
+        output_dir,
+        model=model,
+        scenario=scenario,
+        filter_output=filter_output,
+        encrypt_to=encrypt_to,
+        key_file=key_file,
+        overwrite=overwrite,
+    )
+
+
+def _prepare_scenario_files(
+    inputs,
+    output_dir,
+    *,
+    model=None,
+    scenario=None,
+    transform=None,
+    filter_output=True,
+    encrypt_to=None,
+    key_file=None,
+    overwrite=False,
+):
+    """Read scenario files, run an optional transform, and write the outputs."""
+    selecting = scenario is not None or model is not None
     output_dir = Path(output_dir)
     reports = []
     for source in discover_inputs(inputs, suffixes=IAM_SUFFIXES):
@@ -79,13 +105,17 @@ def prepare_scenarios(
                 raise DataValidationError(f"No rows match the scenario selection in {source.name}.")
             selected_model, selected_scenario = scenario_identity(frame)
             selection = {"model": selected_model, "scenario": selected_scenario}
+        assumptions = {"selection": selection} if selecting else {}
+        if transform is not None:
+            frame, extra_assumptions = transform(frame)
+            assumptions.update(extra_assumptions)
         models = frame["Model"].drop_duplicates().astype(str).tolist()
         report = ProcessingReport(
             model=models[0] if len(models) == 1 else "multiple",
             input_path=str(source),
             input_sha256=sha256_file(source),
             input_rows=input_rows,
-            assumptions={"selection": selection} if selecting else {},
+            assumptions=assumptions,
         )
         output = filter_variables(frame) if filter_output else frame
         suffix = "_filtered.csv" if filter_output else "_processed.csv"

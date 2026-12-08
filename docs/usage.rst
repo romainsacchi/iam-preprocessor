@@ -27,6 +27,7 @@ Choose an adapter when you need the corrections it applies to your model's file.
        --medium-bev-sec VALUE --heavy-bev-sec VALUE
    iam-prep-for-premise prepare INPUT... --output-dir OUTPUT --adapter message
    iam-prep-for-premise prepare INPUT... --output-dir OUTPUT --adapter remind
+   iam-prep-for-premise prepare reporting.mif --output-dir OUTPUT --adapter open-prom
 
 The IMAGE adapter estimates transport use from energy use. Use ``--sec-config``
 to load assumptions from YAML. Use ``--strict`` to stop if the calculation gives
@@ -45,6 +46,13 @@ The reported DRI/EAF energy use applies to the three routes together.
 
 REMIND processing removes legacy aggregate regions and splits cement production
 and energy into CCS and non-CCS portions.
+
+The OPEN-PROM adapter converts annual energy flows in postprom exports to
+``EJ/yr``. It accepts ``Mtoe``, ``TWh`` and ``PJ`` on primary,
+secondary and final energy rows, and their ``/yr`` forms wherever they
+occur. Bare ``EJ`` on annual energy rows is relabeled without rescaling.
+Other units and bare capacity values are not converted. The processing report
+records which units were converted, the factors and the number of rows.
 
 TIAM-UCL hydrogen demand
 ------------------------

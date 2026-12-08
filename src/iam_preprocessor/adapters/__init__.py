@@ -38,4 +38,8 @@ def prepare_with_adapter(
         from .remind.preparation import prepare_remind
 
         return prepare_remind(inputs, output_dir, **options)
+    if name == "open-prom":
+        from .open_prom import prepare_open_prom
+
+        return prepare_open_prom(inputs, output_dir, **options)
     raise DataValidationError(f"Unknown scenario adapter: {name}.")
